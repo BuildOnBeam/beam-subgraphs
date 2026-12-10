@@ -18,7 +18,11 @@
     "index:beta-test": "graph create pos-testnet-beta --node https://graph.onbeam.com/admin",
     "deploy:beta-test": "graph deploy pos-testnet-beta --node https://graph.onbeam.com/admin --ipfs https://ipfs.onbeam.com --network beam-testnet --version-label v0.1.0",
     "index:beta": "graph create pos-beta --node https://graph.onbeam.com/admin",
-    "deploy:beta": "graph deploy pos-beta --node https://graph.onbeam.com/admin --ipfs https://ipfs.onbeam.com --network beam --version-label v0.1.0"
+    "deploy:beta": "graph deploy pos-beta --node https://graph.onbeam.com/admin --ipfs https://ipfs.onbeam.com --network beam --version-label v0.1.0",
+    "all:archive": "yarn codegen && yarn manifest:archive && yarn index:archive && yarn deploy:archive",
+    "manifest:archive": "sed 's/^  prune: auto$/  prune: never/' subgraph.yaml > subgraph.archive.yaml && grep -q '^  prune: never$' subgraph.archive.yaml",
+    "index:archive": "graph create pos-archive --node http://127.0.0.1:8020",
+    "deploy:archive": "graph deploy pos-archive subgraph.archive.yaml --node http://127.0.0.1:8020 --ipfs http://127.0.0.1:5001 --network beam --version-label v0.1.0"
   },
   "dependencies": {
     "@graphprotocol/graph-cli": "^0.95.0",
