@@ -4,3 +4,4 @@ build/
 src/types/
 .DS_STORE
 yarn-error.log
+subgraph.archive.yaml
