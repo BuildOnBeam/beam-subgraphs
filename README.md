@@ -42,6 +42,21 @@ yarn blocks deploy:test
 yarn uniswap-v2 all
 ```
 
+## Deploying to the EKS graph-node
+
+The `deploy*` scripts above target a graph-node that reads subgraph files from an external IPFS. Beam's production graph-node runs in EKS instead, and each graph-node pod has its own private IPFS that only listens inside the pod. Deploy to it with `scripts/deploy-k8s.sh`, which port-forwards to the pod, runs the package's own `codegen`/`prepare` steps, uploads to the pod's IPFS and deploys:
+
+```bash
+nvm use   # Node 20, see .nvmrc
+scripts/deploy-k8s.sh validator-manager pos beam
+scripts/deploy-k8s.sh validator-manager pos-testnet beam-testnet
+scripts/deploy-k8s.sh uniswap-v2 beamswap-testnet prepare:test
+scripts/deploy-k8s.sh validator-manager pos-archive beam --pod graph-node-archive \
+  --pre "yarn manifest:archive" --manifest subgraph.archive.yaml
+```
+
+It needs `kubectl` access to the cluster, deploys only committed code (so every deployment can be rebuilt from git) and labels the version with the commit. `--build-only` builds without touching the cluster. Run the script without arguments for all options.
+
 ## Subgraph customization
 
 To customize any of these subgraphs for other networks, check the following for your package:
